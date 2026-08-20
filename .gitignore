@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+mlruns/
+data/raw/
+data/processed/
+models/*.h5
+models/*.keras
+reports/*.png
+reports/*.json
+

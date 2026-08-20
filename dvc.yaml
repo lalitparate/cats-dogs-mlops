@@ -1,0 +1,22 @@
+stages:
+  preprocess:
+    cmd: python src/preprocess.py
+    deps:
+      - src/preprocess.py
+      - data/raw
+    outs:
+      - data/processed
+
+  train:
+    cmd: python src/train.py
+    deps:
+      - src/train.py
+      - data/processed
+    outs:
+      - models/model.h5
+    metrics:
+      - reports/classification_report.txt
+    plots:
+      - reports/loss_accuracy_curve.png
+      - reports/confusion_matrix.png
+
