@@ -29,9 +29,11 @@ def collect_images_by_class(raw_dir: str):
     for file_path in raw_path.rglob("*"):
         if file_path.suffix.lower() in VALID_EXTENSIONS:
             name_lower = file_path.name.lower()
-            if "cat" in name_lower:
+            parts_lower = [part.lower() for part in file_path.parts]
+
+            if "cat" in name_lower or "cats" in parts_lower or "cat" in parts_lower:
                 class_map["cat"].append(str(file_path))
-            elif "dog" in name_lower:
+            elif "dog" in name_lower or "dogs" in parts_lower or "dog" in parts_lower:
                 class_map["dog"].append(str(file_path))
 
     return class_map
@@ -70,6 +72,9 @@ def prepare_dataset(raw_dir="data/raw", output_dir="data/processed"):
     class_data = collect_images_by_class(raw_dir)
 
     for class_name, files in class_data.items():
+        if not files:
+            raise ValueError(f"No files found for class: {class_name}")
+
         train_files, val_files, test_files = split_data(files)
 
         save_split(train_files, "train", class_name, output_dir)

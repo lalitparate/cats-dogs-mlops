@@ -1,10 +1,7 @@
 import tensorflow as tf
-import numpy as np
 from src.utils import load_image_from_bytes
 
-MODEL_PATH = "models/model.h5"
-CLASS_NAMES = ["cat", "dog"]
-
+MODEL_PATH = "models/model.keras"
 model = tf.keras.models.load_model(MODEL_PATH)
 
 

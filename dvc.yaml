@@ -1,6 +1,6 @@
 stages:
   preprocess:
-    cmd: python src/preprocess.py
+    cmd: python -m src.preprocess
     deps:
       - src/preprocess.py
       - data/raw
@@ -8,12 +8,12 @@ stages:
       - data/processed
 
   train:
-    cmd: python src/train.py
+    cmd: python -m src.train
     deps:
       - src/train.py
       - data/processed
     outs:
-      - models/model.h5
+      - models/model.keras
     metrics:
       - reports/classification_report.txt
     plots:

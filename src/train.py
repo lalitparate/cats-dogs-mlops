@@ -4,7 +4,6 @@ import mlflow.tensorflow
 import matplotlib.pyplot as plt
 import tensorflow as tf
 from sklearn.metrics import confusion_matrix, classification_report
-import numpy as np
 
 IMG_SIZE = (224, 224)
 BATCH_SIZE = 32
@@ -17,6 +16,7 @@ REPORT_DIR = "reports"
 def ensure_dirs():
     os.makedirs(MODEL_DIR, exist_ok=True)
     os.makedirs(REPORT_DIR, exist_ok=True)
+    os.makedirs("mlruns", exist_ok=True)
 
 
 def get_datasets():
@@ -25,14 +25,14 @@ def get_datasets():
         image_size=IMG_SIZE,
         batch_size=BATCH_SIZE,
         label_mode="binary"
-    )
+    ).prefetch(tf.data.AUTOTUNE)
 
     val_ds = tf.keras.preprocessing.image_dataset_from_directory(
         os.path.join(DATA_DIR, "val"),
         image_size=IMG_SIZE,
         batch_size=BATCH_SIZE,
         label_mode="binary"
-    )
+    ).prefetch(tf.data.AUTOTUNE)
 
     test_ds = tf.keras.preprocessing.image_dataset_from_directory(
         os.path.join(DATA_DIR, "test"),
@@ -40,7 +40,7 @@ def get_datasets():
         batch_size=BATCH_SIZE,
         label_mode="binary",
         shuffle=False
-    )
+    ).prefetch(tf.data.AUTOTUNE)
 
     return train_ds, val_ds, test_ds
 
@@ -136,9 +136,10 @@ def evaluate_and_log(model, test_ds):
 
 def main():
     ensure_dirs()
-    train_ds, val_ds, test_ds = get_datasets()
-
+    mlflow.set_tracking_uri("file:./mlruns")
     mlflow.set_experiment("cats_dogs_classification")
+
+    train_ds, val_ds, test_ds = get_datasets()
 
     with mlflow.start_run():
         mlflow.log_param("img_size", IMG_SIZE)
@@ -155,11 +156,11 @@ def main():
             epochs=EPOCHS
         )
 
-        test_loss, test_acc = model.evaluate(test_ds)
+        test_loss, test_acc = model.evaluate(test_ds, verbose=1)
         mlflow.log_metric("test_loss", float(test_loss))
         mlflow.log_metric("test_accuracy", float(test_acc))
 
-        model_path = os.path.join(MODEL_DIR, "model.h5")
+        model_path = os.path.join(MODEL_DIR, "model.keras")
         model.save(model_path)
 
         curve_path = plot_curves(history)
@@ -169,7 +170,6 @@ def main():
         mlflow.log_artifact(curve_path)
         mlflow.log_artifact(cm_path)
         mlflow.log_artifact(report_path)
-
         mlflow.tensorflow.log_model(model, artifact_path="model")
 
         print(f"Training complete. Model saved to {model_path}")

@@ -1,8 +1,7 @@
 import tensorflow as tf
-import numpy as np
 from sklearn.metrics import accuracy_score, classification_report
 
-MODEL_PATH = "models/model.h5"
+MODEL_PATH = "models/model.keras"
 TEST_DIR = "data/processed/test"
 IMG_SIZE = (224, 224)
 BATCH_SIZE = 32

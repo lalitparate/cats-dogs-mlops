@@ -11,7 +11,7 @@ This project implements an end-to-end MLOps pipeline for binary image classifica
 - FastAPI inference service
 - Docker containerization
 - Pytest unit testing
-- GitHub Actions CI/CD
+- GitHub Actions CI pipeline
 - Docker Compose deployment
 - Basic monitoring and logging
 
@@ -22,6 +22,6 @@ This project implements an end-to-end MLOps pipeline for binary image classifica
 
 ## Run Training
 ```bash
-python src/preprocess.py
-python src/train.py
+python -m src.preprocess
+python -m src.train
 
